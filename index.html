@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kiwanis Bracket Challenge (Demo)</title>
+<style>
+  :root{
+    --navy:#0b2545; --navy2:#13315c; --gold:#f5b301; --gold-d:#d99a00;
+    --green:#2e9e5b; --green-d:#227a45; --red:#d9534f; --ink:#12233b;
+    --line:#dfe6ef; --muted:#6b7a90; --bg:#f2f5f9; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px 60px;}
+
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 0;border-bottom:4px solid var(--gold);}
+  .top-inner{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:44px;height:44px;border-radius:10px;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+  .brand h1{font-size:19px;margin:0;line-height:1.1}
+  .brand .sub{font-size:12px;opacity:.8;margin-top:2px}
+  .demo-badge{background:var(--gold);color:var(--navy);font-weight:800;font-size:11px;letter-spacing:.5px;padding:4px 9px;border-radius:20px}
+  .donate-btn{background:var(--green);color:#fff;border:none;padding:10px 16px;border-radius:24px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 0 var(--green-d)}
+  .donate-btn:hover{filter:brightness(1.05)}
+
+  .howto{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:18px 0;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+  .howto .step{flex:1;min-width:180px}
+  .howto .step b{display:block;color:var(--navy);font-size:13px;margin-bottom:2px}
+  .howto .step span{font-size:13px;color:var(--muted)}
+  .legal{width:100%;font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:4px}
+
+  .donate-card{display:none;background:#eafaf0;border:1px solid #bfe6cd;border-radius:12px;padding:14px 16px;margin:0 0 18px;font-size:14px}
+  .donate-card.open{display:block}
+  .donate-card b{color:var(--green-d)}
+
+  .commish{background:var(--navy);color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .commish .label{font-size:11px;letter-spacing:1px;opacity:.7;text-transform:uppercase}
+  .commish .round-now{font-size:22px;font-weight:800;color:var(--gold);line-height:1}
+  .commish .round-sub{font-size:12px;opacity:.8}
+  .commish .spacer{flex:1}
+  .btn{border:none;border-radius:10px;padding:11px 16px;font-weight:700;font-size:14px;cursor:pointer}
+  .btn-gold{background:var(--gold);color:var(--navy);box-shadow:0 2px 0 var(--gold-d)}
+  .btn-gold:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+  .btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+  .btn-ghost:hover{background:rgba(255,255,255,.1)}
+
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .tab{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 15px;font-weight:600;font-size:14px;cursor:pointer;color:var(--muted)}
+  .tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+  .fillbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:13px;color:var(--muted)}
+  .name-input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;width:180px}
+  .mini{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-weight:600;font-size:13px;cursor:pointer;color:var(--navy)}
+  .mini:hover{background:#f0f4fa}
+  .regionbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .rtab{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:7px 16px;font-weight:600;font-size:13px;cursor:pointer}
+  .rtab.active{background:var(--gold);border-color:var(--gold-d);color:var(--navy)}
+
+  .region-title{font-size:15px;font-weight:800;color:var(--navy);margin:0 0 10px;text-transform:uppercase;letter-spacing:.5px}
+  .bracket{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+  .col{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:150px;flex:1}
+  .col-head{font-size:10px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;text-align:center;margin-bottom:2px;font-weight:700}
+  .matchup{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .team{display:flex;align-items:center;gap:8px;padding:8px 9px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--line);transition:background .1s}
+  .team:last-child{border-bottom:none}
+  .team:hover{background:#f0f4fa}
+  .seed{font-size:11px;color:var(--muted);width:20px;text-align:center;font-weight:700;flex-shrink:0}
+  .tname{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .team.picked{background:#fff7dd}
+  .team.picked .tname{font-weight:800;color:var(--navy)}
+  .team.correct{background:#e7f7ee}
+  .team.correct .tname{color:var(--green-d);font-weight:800}
+  .team.wrong{background:#fdeceb;text-decoration:line-through;color:#a94442}
+  .team.actual .tname::after{content:" ✓";color:var(--green-d);font-weight:800}
+  .team.empty{color:#b6c1d1;cursor:default;font-style:italic}
+  .team.empty:hover{background:transparent}
+
+  .f4wrap{display:flex;flex-direction:column;align-items:center;gap:18px;padding:10px 0}
+  .f4row{display:flex;gap:40px;flex-wrap:wrap;justify-content:center}
+  .f4box{width:230px}
+  .f4label{text-align:center;font-size:11px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:6px}
+  .champ-box{text-align:center;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:18px 26px;min-width:260px}
+  .champ-box .k{font-size:11px;letter-spacing:1px;opacity:.7;text-transform:uppercase}
+  .champ-box .v{font-size:24px;font-weight:800;color:var(--gold);margin-top:4px}
+  .champ-box .v.empty{color:rgba(255,255,255,.4);font-size:15px;font-weight:600}
+
+  table.lb{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  table.lb th{background:var(--navy);color:#fff;text-align:left;padding:12px 14px;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+  table.lb td{padding:12px 14px;border-top:1px solid var(--line);font-size:14px}
+  table.lb tr.you td{background:#fff7dd;font-weight:700}
+  .rank{font-weight:800;color:var(--navy);width:38px}
+  .pts{font-weight:800;color:var(--navy)}
+  .pill{display:inline-block;background:#eef2f8;border-radius:20px;padding:2px 9px;font-size:12px;color:var(--muted);font-weight:600}
+  .lb-note{font-size:13px;color:var(--muted);margin:14px 2px 0}
+  .foot{margin-top:26px;font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="logo">K</div>
+      <div>
+        <h1>Kiwanis March Madness Bracket Challenge</h1>
+        <div class="sub">Torrance Kiwanis Club &middot; fundraiser demo</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="demo-badge">DEMO MODE</span>
+      <button class="donate-btn" onclick="toggleDonate()">&#9829; Chip in for Kiwanis</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="donate-card" id="donateCard">
+    <b>Suggested donation: $20</b> (any amount welcome). Donations run through <b>Zeffy</b>, which is free for nonprofits, so 100% reaches the club.
+    <br>Playing is <b>free</b>. Donating is optional and not required to enter. Prize is bragging rights / a trophy, <b>no cash prize</b>.
+    <div style="margin-top:8px"><em>(In the live version this button opens the club's Zeffy page.)</em></div>
+  </div>
+
+  <div class="howto">
+    <div class="step"><b>1. Join, no login</b><span>Type your name and you're in. No account, no password, no ads.</span></div>
+    <div class="step"><b>2. Fill your bracket</b><span>Pick winners round by round, all the way to a champion.</span></div>
+    <div class="step"><b>3. Watch it play out</b><span>Points are weighted by round. Leaderboard updates as games finish.</span></div>
+    <div class="legal">Free to play &middot; suggested donation supports Torrance Kiwanis &middot; non-cash prize. This is a demo replaying the real 2026 NCAA tournament so you can see the whole flow.</div>
+  </div>
+
+  <div class="commish">
+    <div>
+      <div class="label">Tournament status</div>
+      <div class="round-now" id="roundNow">Selection Sunday</div>
+      <div class="round-sub" id="roundSub">Brackets are open. Fill yours, then press Advance.</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn btn-gold" id="advanceBtn" onclick="advance()">&#9654; Advance results</button>
+    <button class="btn btn-ghost" onclick="reset()">&#8635; Back to Selection Sunday</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" id="tab-bracket" onclick="setView('bracket')">My Bracket</div>
+    <div class="tab" id="tab-lb" onclick="setView('leaderboard')">Leaderboard</div>
+  </div>
+
+  <div id="app"></div>
+
+  <div class="foot">
+    Kiwanis Bracket Challenge &middot; demo build for a leadership preview. Replaying the real 2026 NCAA tournament (Michigan def. UConn 69-63).<br>
+    Free to play. Donations optional via Zeffy. No cash prize.
+  </div>
+</div>
+
+<script>
+/* ---------------- data: the field ---------------- */
+// Region blocks are ordered so the Final Four pairings match reality:
+// block0 vs block1 (West/Michigan-Midwest) and block2 vs block3 (East/South).
+const REGION_NAMES = ["West","Midwest","East","South"];
+// bracket seed order, top-to-bottom within a region
+const SEED_ORDER = [1,16,8,9,5,12,4,13,6,11,3,14,7,10,2,15];
+const seedToPos = s => SEED_ORDER.indexOf(s);
+
+// Real 2026 field. names[block][seed]. Block order: West, Midwest, East, South.
+// For seeds with a First Four play-in, the Round-of-64 participant is listed.
+const NAMES = [
+  {1:"Arizona",2:"Purdue",3:"Gonzaga",4:"Arkansas",5:"Wisconsin",6:"BYU",7:"Miami FL",8:"Villanova",9:"Utah St",10:"Missouri",11:"Texas",12:"High Point",13:"Hawaii",14:"Kennesaw St",15:"Queens",16:"LIU"},
+  {1:"Michigan",2:"Iowa St",3:"Virginia",4:"Alabama",5:"Texas Tech",6:"Tennessee",7:"Kentucky",8:"Georgia",9:"Saint Louis",10:"Santa Clara",11:"Miami OH",12:"Akron",13:"Hofstra",14:"Wright St",15:"Tennessee St",16:"Howard"},
+  {1:"Duke",2:"UConn",3:"Michigan St",4:"Kansas",5:"St. John's",6:"Louisville",7:"UCLA",8:"Ohio St",9:"TCU",10:"UCF",11:"South Florida",12:"Northern Iowa",13:"Cal Baptist",14:"North Dakota St",15:"Furman",16:"Siena"},
+  {1:"Florida",2:"Houston",3:"Illinois",4:"Nebraska",5:"Vanderbilt",6:"North Carolina",7:"Saint Mary's",8:"Clemson",9:"Iowa",10:"Texas A&M",11:"VCU",12:"McNeese",13:"Troy",14:"Penn",15:"Idaho",16:"Prairie View"}
+];
+
+// TEAMS in bracket order; id === global leaf index
+const TEAMS = [];
+for(let ri=0; ri<4; ri++){
+  for(let pos=0; pos<16; pos++){
+    const seed = SEED_ORDER[pos];
+    TEAMS.push({id: ri*16+pos, region: ri, seed, name: NAMES[ri][seed]});
+  }
+}
+const regionSeedId = (ri,seed) => ri*16 + seedToPos(seed);
+
+/* ---------------- bracket structure (heap over 63 games) ---------------- */
+const STARTS = [0,32,48,56,60,62];
+const COUNTS = [32,16,8,4,2,1];
+const WEIGHTS = [1,2,4,8,16,32];
+const ROUND_NAMES = ["Round of 64","Round of 32","Sweet 16","Elite 8","Final Four","Championship"];
+
+function roundOf(g){ for(let r=0;r<6;r++){ if(g>=STARTS[r] && g<STARTS[r]+COUNTS[r]) return r; } return -1; }
+function childrenOf(g){ const r=roundOf(g); if(r===0) return null; const cs=STARTS[r-1]; const local=g-STARTS[r]; return [cs+2*local, cs+2*local+1]; }
+function parentOf(g){ const r=roundOf(g); if(r===5) return undefined; const ps=STARTS[r+1]; const local=g-STARTS[r]; return ps+Math.floor(local/2); }
+function teamsForGame(g, picks){
+  const r=roundOf(g);
+  if(r===0) return [2*g, 2*g+1];
+  const [c1,c2]=childrenOf(g);
+  return [picks[c1], picks[c2]];
+}
+
+/* ---------------- authored reality (the sample tournament) ---------------- */
+// Real 2026 results. Winners by seed, per round, per block (West, Midwest, East, South).
+const REGION_RESULTS = [
+  {r64:[1,9,12,4,11,3,10,2], r32:[1,4,11,2], s16:[1,11], e8:1},  // West    -> Arizona (Texas 11 to Elite 8)
+  {r64:[1,9,5,4,6,3,7,2],    r32:[1,4,6,2],  s16:[1,6],  e8:1},  // Midwest -> Michigan
+  {r64:[1,9,5,4,6,3,7,2],    r32:[1,5,3,2],  s16:[1,2],  e8:2},  // East    -> UConn (2 seed over Duke)
+  {r64:[1,9,5,4,11,3,10,2],  r32:[9,4,3,2],  s16:[9,3],  e8:3}   // South   -> Illinois (Iowa 9 to Elite 8)
+];
+// Final Four: semi1 = West vs Midwest -> Michigan(block1); semi2 = East vs South -> UConn(block2);
+// championship -> Michigan(block1) def. UConn 69-63.
+const F4_WINNER_REGION = {60:1, 61:2, 62:1};
+
+const ACTUAL = new Array(63);
+for(let ri=0; ri<4; ri++){
+  const rr = REGION_RESULTS[ri];
+  rr.r64.forEach((seed,i)=> ACTUAL[ri*8+i]      = regionSeedId(ri,seed));
+  rr.r32.forEach((seed,i)=> ACTUAL[32+ri*4+i]   = regionSeedId(ri,seed));
+  rr.s16.forEach((seed,i)=> ACTUAL[48+ri*2+i]   = regionSeedId(ri,seed));
+  ACTUAL[56+ri] = regionSeedId(ri, rr.e8);
+}
+[60,61,62].forEach(g=>{
+  const ri = F4_WINNER_REGION[g];
+  ACTUAL[g] = regionSeedId(ri, REGION_RESULTS[ri].e8);
+});
+
+/* ---------------- deterministic PRNG + bot brackets ---------------- */
+function mulberry32(a){ return function(){ a|=0;a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const UPSET_BASE = [0.30,0.22,0.15,0.10,0.08,0.06];
+function chooseWinner(a,b,rng,round,tend){
+  const ta=TEAMS[a], tb=TEAMS[b];
+  if(ta.seed===tb.seed) return rng()<0.5?a:b;
+  const fav = ta.seed<tb.seed ? a : b;
+  const und = fav===a?b:a;
+  return rng() < tend*UPSET_BASE[round] ? und : fav;
+}
+function generateBracket(rng, tend){
+  const picks=new Array(63);
+  for(let r=0;r<6;r++){
+    for(let g=STARTS[r]; g<STARTS[r]+COUNTS[r]; g++){
+      const [a,b]=teamsForGame(g,picks);
+      picks[g]=chooseWinner(a,b,rng,r,tend);
+    }
+  }
+  return picks;
+}
+const BOTS = [
+  {name:"Coach Dave",        seed:1011, u:0.15},
+  {name:"Linda (Membership)",seed:2022, u:0.35},
+  {name:"Big Al",            seed:3033, u:0.65},
+  {name:"Pastor Mike",       seed:4044, u:0.25},
+  {name:"The Intern",        seed:5055, u:0.95},
+  {name:"Grandpa Joe",       seed:6066, u:0.08},
+  {name:"Sarah K.",          seed:7077, u:0.45}
+].map(b => ({...b, picks: generateBracket(mulberry32(b.seed), b.u)}));
+
+/* ---------------- state ---------------- */
+const state = {
+  view:'bracket',
+  region:0,          // 0..3 or 'f4'
+  currentRound:0,    // 0 = selection; 1..6 = rounds revealed
+  playerName:'You',
+  myPicks:{}         // g -> teamId
+};
+
+/* ---------------- scoring ---------------- */
+function scoreOf(picks){
+  let pts=0, correct=0;
+  for(let g=0; g<63; g++){
+    const r=roundOf(g);
+    if(state.currentRound > r){ // this round is revealed
+      const pick = Array.isArray(picks) ? picks[g] : picks[g];
+      if(pick!==undefined && pick===ACTUAL[g]){ pts+=WEIGHTS[r]; correct++; }
+    }
+  }
+  return {pts, correct};
+}
+
+/* ---------------- pick handling ---------------- */
+function pick(g, teamId){
+  const [a,b]=teamsForGame(g, state.myPicks);
+  if(teamId!==a && teamId!==b) return;      // not a valid candidate yet
+  state.myPicks[g]=teamId;
+  // clear now-invalid ancestor picks
+  let node=g;
+  while(true){
+    const p=parentOf(node);
+    if(p===undefined) break;
+    const [pa,pb]=teamsForGame(p, state.myPicks);
+    if(state.myPicks[p]!==undefined && state.myPicks[p]!==pa && state.myPicks[p]!==pb){
+      delete state.myPicks[p]; node=p; continue;
+    }
+    break;
+  }
+  render();
+}
+function quickFill(kind){
+  if(kind==='clear'){ state.myPicks={}; render(); return; }
+  const rng = mulberry32(kind==='chalk'?424242: (Date.now?4242:4242)); // chalk deterministic; random varies
+  const tend = kind==='chalk'?0:1;
+  const bracket = generateBracket(kind==='random'?mulberry32(Math.floor(performance.now())%99991):rng, tend);
+  state.myPicks={};
+  for(let g=0; g<63; g++) state.myPicks[g]=bracket[g];
+  render();
+}
+
+/* ---------------- controls ---------------- */
+function advance(){ if(state.currentRound<6){ state.currentRound++; } render(); }
+function reset(){ state.currentRound=0; render(); }
+function setView(v){ state.view=v; render(); }
+function setRegion(r){ state.region=r; render(); }
+function setName(v){ state.playerName=v||'You'; }
+function toggleDonate(){ document.getElementById('donateCard').classList.toggle('open'); }
+
+/* ---------------- rendering ---------------- */
+function teamRow(g, teamId, candidates){
+  if(teamId===undefined){
+    return `<div class="team empty"><span class="seed"></span><span class="tname">winner of prev</span></div>`;
+  }
+  const t=TEAMS[teamId];
+  const r=roundOf(g);
+  const revealed = state.currentRound > r;
+  const isPick = state.myPicks[g]===teamId;
+  let cls='team';
+  if(revealed){
+    const actual = ACTUAL[g];
+    if(teamId===actual) cls+=' actual';
+    if(isPick && teamId===actual) cls+=' correct';
+    else if(isPick && teamId!==actual) cls+=' wrong';
+    else if(isPick) cls+=' picked';
+  } else if(isPick){
+    cls+=' picked';
+  }
+  const clickable = candidates && (teamId===candidates[0]||teamId===candidates[1]);
+  const onclick = clickable ? `onclick="pick(${g},${teamId})"` : '';
+  return `<div class="${cls}" ${onclick}><span class="seed">${t.seed}</span><span class="tname">${t.name}</span></div>`;
+}
+function matchup(g){
+  const cand = teamsForGame(g, state.myPicks);
+  return `<div class="matchup">${teamRow(g,cand[0],cand)}${teamRow(g,cand[1],cand)}</div>`;
+}
+function regionView(ri){
+  const cols = [
+    {head:"Round of 64", games:[0,1,2,3,4,5,6,7].map(i=>ri*8+i)},
+    {head:"Round of 32", games:[0,1,2,3].map(i=>32+ri*4+i)},
+    {head:"Sweet 16",    games:[0,1].map(i=>48+ri*2+i)},
+    {head:"Elite 8",     games:[56+ri]}
+  ];
+  const colsHtml = cols.map(c=>`
+    <div class="col">
+      <div class="col-head">${c.head}</div>
+      ${c.games.map(matchup).join('')}
+    </div>`).join('');
+  return `<div class="region-title">${REGION_NAMES[ri]} Region</div><div class="bracket">${colsHtml}</div>`;
+}
+function champName(g){ const id=state.myPicks[g]; return id===undefined?null:TEAMS[id].name; }
+function finalFourView(){
+  const champ = state.currentRound>5 ? TEAMS[ACTUAL[62]].name : champName(62);
+  const champCls = champ? '' : 'empty';
+  return `
+    <div class="region-title">Final Four &amp; Championship</div>
+    <div class="f4wrap">
+      <div class="f4row">
+        <div class="f4box"><div class="f4label">Semifinal &middot; ${REGION_NAMES[0]} vs ${REGION_NAMES[1]}</div>${matchup(60)}</div>
+        <div class="f4box"><div class="f4label">Semifinal &middot; ${REGION_NAMES[2]} vs ${REGION_NAMES[3]}</div>${matchup(61)}</div>
+      </div>
+      <div class="f4box"><div class="f4label">National Championship</div>${matchup(62)}</div>
+      <div class="champ-box"><div class="k">National Champion</div><div class="v ${champCls}">${champ||'pick the final'}</div></div>
+    </div>`;
+}
+function bracketView(){
+  const rtabs = REGION_NAMES.map((n,i)=>`<div class="rtab ${state.region===i?'active':''}" onclick="setRegion(${i})">${n}</div>`).join('')
+    + `<div class="rtab ${state.region==='f4'?'active':''}" onclick="setRegion('f4')">Final Four</div>`;
+  const body = state.region==='f4' ? finalFourView() : regionView(state.region);
+  return `
+    <div class="fillbar">
+      <span>Playing as</span>
+      <input class="name-input" value="${state.playerName}" oninput="setName(this.value)" placeholder="Your name">
+      <span style="margin-left:auto">quick fill:</span>
+      <button class="mini" onclick="quickFill('chalk')">All favorites</button>
+      <button class="mini" onclick="quickFill('random')">Surprise me</button>
+      <button class="mini" onclick="quickFill('clear')">Clear</button>
+    </div>
+    <div class="regionbar">${rtabs}</div>
+    ${body}`;
+}
+function leaderboardView(){
+  const players = [{name: state.playerName+" (you)", picks: state.myPicks, you:true}, ...BOTS];
+  const rows = players.map(p=>{ const s=scoreOf(p.picks); return {...p, ...s}; });
+  rows.sort((a,b)=> b.pts-a.pts || b.correct-a.correct || a.name.localeCompare(b.name));
+  const maxLabel = state.currentRound===0 ? "Bracket open, nothing scored yet." :
+      (state.currentRound>5 ? "Final results are in." : "Scored through "+ROUND_NAMES[state.currentRound-1]+".");
+  const body = rows.map((r,i)=>`
+    <tr class="${r.you?'you':''}">
+      <td class="rank">${i+1}</td>
+      <td>${r.name}</td>
+      <td class="pts">${r.pts}</td>
+      <td><span class="pill">${r.correct} correct</span></td>
+    </tr>`).join('');
+  return `
+    <table class="lb">
+      <thead><tr><th>#</th><th>Player</th><th>Points</th><th>Picks</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table>
+    <div class="lb-note">${maxLabel} Scoring is weighted: 1 / 2 / 4 / 8 / 16 / 32 points per correct pick from Round of 64 up to the Championship (max 192).</div>`;
+}
+function render(){
+  // header status
+  const rn = document.getElementById('roundNow');
+  const rs = document.getElementById('roundSub');
+  const adv = document.getElementById('advanceBtn');
+  if(state.currentRound===0){ rn.textContent="Selection Sunday"; rs.textContent="Brackets are open. Fill yours, then press Advance."; }
+  else if(state.currentRound>5){ rn.textContent="Champion crowned"; rs.textContent="Tournament complete. Final leaderboard is set."; }
+  else { rn.textContent=ROUND_NAMES[state.currentRound-1]+" complete"; rs.textContent="Next: "+ROUND_NAMES[state.currentRound]+" results."; }
+  adv.disabled = state.currentRound>=6;
+  adv.textContent = state.currentRound>=6 ? "Tournament over" : (state.currentRound===0? "▶ Reveal Round of 64" : "▶ Reveal "+ROUND_NAMES[state.currentRound]);
+
+  document.getElementById('tab-bracket').className = 'tab'+(state.view==='bracket'?' active':'');
+  document.getElementById('tab-lb').className = 'tab'+(state.view==='leaderboard'?' active':'');
+  document.getElementById('app').innerHTML = state.view==='bracket' ? bracketView() : leaderboardView();
+}
+render();
+</script>
+</body>
+</html>
